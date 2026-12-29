@@ -10,6 +10,7 @@ from PySide6.QtGui import QColor, QFont, QIcon, QPainter
 from PySide6.QtWidgets import QComboBox, QCompleter, QWidget
 
 from libreui.styles.style import create_hidpi_pixmap
+from libreui.widgets.icon_combo import InkIcons
 
 _GENERIC_FAMILIES = ("sans-serif", "serif", "monospace", "cursive", "fantasy")
 _FONT_ICON = QSize(42, 18)
@@ -35,7 +36,7 @@ def font_preview_icon(family: str) -> QIcon:
     return QIcon(pixmap)
 
 
-class MatplotlibFontCombo(QComboBox):
+class MatplotlibFontCombo(InkIcons, QComboBox):
     fontChanged = Signal(object)
 
     def __init__(self, parent: QWidget | None = None, *, include_none: bool = True,
@@ -55,6 +56,7 @@ class MatplotlibFontCombo(QComboBox):
             if name and name.casefold() not in seen:
                 seen.add(name.casefold())
                 self.addItem(font_preview_icon(name), name, name)
+                self.set_ink_icon(self.count() - 1, font_preview_icon(name))
         completer = QCompleter(self.model(), self)
         completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
         completer.setFilterMode(Qt.MatchFlag.MatchContains)

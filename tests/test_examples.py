@@ -114,10 +114,12 @@ def test_the_gallery_shows_every_page(app, program) -> None:
     config.configure("probe", actions=gallery.ACTIONS, messages=gallery.MESSAGES)
     window = gallery.Gallery()
     window.show()
-    for key in ("lists", "cards"):
+    for key in ("lists", "fields", "editors", "cards"):
         assert window.navigation.select(key)
         app.processEvents()
         assert not window.grab().isNull()
+    window.pick.choose(window.pick.labels()[0])
+    assert window.notes.toPlainText() == "Hello! "
     window._add_object("note")
     assert len(window.objects.names()) == 3
     window._delete_objects()

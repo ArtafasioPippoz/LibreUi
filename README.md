@@ -13,7 +13,7 @@ python examples/gallery.py             # every control in one window
 python -m pytest                       # the tests, with no window on the screen
 ```
 
-In another program's environment (`libreui[matplotlib] @ ...` for the colour and font menus too):
+In another program's environment (`libreui[matplotlib] @ ...` for the colour, font, line and marker menus too):
 
 ```
 pip install "libreui @ https://github.com/ArtafasioPippoz/LibreUi/archive/refs/tags/v0.1.0.tar.gz"
@@ -23,12 +23,12 @@ pip install "libreui @ https://github.com/ArtafasioPippoz/LibreUi/archive/refs/t
 
 | File | What it shows |
 | --- | --- |
-| `gallery.py` | every control, the look changed while it runs |
+| `gallery.py` | LibreUi Gallery: every control, the other examples, the look changed and edited while it runs (on a Mac, a double click on `LibreUi Gallery.command`) |
 | `minimal.py` | the smallest program |
 | `settings_dialog.py` | a dialog that remembers what was typed, messages and questions |
 | `background_and_log.py` | work on another thread, stopped or failed; status bar and log viewer |
 | `translated.py` | actions of its own, in Italian |
-| `colors_and_fonts.py` | matplotlib's colours and fonts in an inspector |
+| `colors_and_fonts.py` | matplotlib's colours, fonts, lines and markers in an inspector |
 
 All but `minimal.py` take `--appearance dark`, `--style fluent_win11` and `--shot picture.png`.
 
@@ -75,13 +75,28 @@ the program (`~/Library/Application Support/MyProgram` on a Mac); `settings_file
 | `widgets.object_list` | `ObjectList`: a list with + and − under it |
 | `widgets.pair_grid`, `widgets.icon_combo` | label and field pairs that reflow; a menu of icons |
 | `widgets.color_combo`, `color_picker`, `font_combo` | colours and fonts as matplotlib names them (the `matplotlib` extra) |
+| `widgets.line_combo`, `marker_combo`, `hatch_combo`, `edge_style_combo`, `colormap_combo` | matplotlib's line styles, markers (a grid), hatches, joins and caps, colormaps, each with its picture (the same extra) |
+| `widgets.style_chooser`, `widgets.path_editor` | `StyleChooser`: a marker or a line from the list, a symbol, a shape, a path drawn by points, a picture, typed; `PathEditor` (the same extra, as the next three) |
+| `widgets.path_effect_combo`, `dialogs.path_effect_dialog` | outlines, shadows and glows, shown and built from their parts |
+| `widgets.cycler_button`, `dialogs.cycler_editor` | matplotlib's property cycle, edited as a table |
+| `widgets.dictionary_editor` | `DictEditorPanel`: a dictionary as a searchable table of properties, each value with the editor of its kind |
+| `widgets.mpl_canvas`, `utils.mpl_cursors` | `ChartCanvas`: a matplotlib canvas that redraws once a resize pauses; on macOS, only cursors that do not crash |
+| `widgets.growing_text`, `widgets.number_box` | `GrowingText`: a text box as tall as its text; `NumberBox`: any number, shown as it is written |
+| `widgets.pick_list` | `PickList`: a drop-down list that is a menu, filled when it opens |
+| `widgets.stepper` | `Stepper`: ‹ › in a capsule; `jump_arrow`, `arrow_pill` |
+| `widgets.navigation_strip` | `NavigationStrip`: a bar that scrolls when there is no room |
+| `widgets.full_screen_lights` | `FullScreenLights`: close and leave, for a Mac window in full screen with a bar of its own |
+| `utils.dashes`, `utils.markers`, `utils.svg_path` | what those menus give, as matplotlib draws it: `to_matplotlib(text)` |
 | `dialogs.panel_dialog` | `PanelDialog`, `ColumnsDialog`, `SettingsTableDialog` |
 | `dialogs.card_dialog` | `CardDialog`: titled frames and a row of buttons |
+| `dialogs.style_editor` | `StyleEditorDialog`: a style's sheet edited, tried on the running program, saved |
 | `dialogs.log_viewer` | `LogViewerDialog` |
 | `logger` | `applogger`, `AppLogger`, `log_events` |
 | `utils.messages` | `show_message`, `ask`, `choose`: every message box from one catalogue |
 | `utils.dialog_state` | what was typed in a dialog, and where a window was |
 | `utils.background` | `run_in_background`: work on another thread, its result on this one |
+| `utils.path_effects`, `utils.prop_cycle` | the effects and the cycle as text, read and written |
+| `utils.restart` | `restart`: quit and start the program again |
 | `utils.screen_fit` | `fit_on_show`: no window larger than its screen |
 | `utils.mac_toolbar_line` | `lower_traffic_lights`: the window's lights on the line of its toolbar |
 | `utils.qt_plugins` | `ensure_visible_plugins`: Qt's plugins found inside a `.venv` on an iCloud Desktop |
@@ -139,7 +154,8 @@ libreui.connect("MyProgram", settings=lambda: my_config, translate=my_gettext, l
 ```
 
 `my_config` is anything with `get_section`, `set_section`, `get_constant`, `get_value`, `set_value` and
-`user_cache_dir`, as in `libreui/config.py`.
+`user_cache_dir`, as in `libreui/config.py`. With an `MPLSTYLES_DIR` too, the cycle editor offers the colours of the
+matplotlib styles in that folder; without, those of matplotlib.
 
 ## ChartLibre
 

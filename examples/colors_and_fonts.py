@@ -1,4 +1,4 @@
-"""Colours and fonts as matplotlib names them, in an inspector (needs matplotlib)."""
+"""Colours, fonts, lines and markers as matplotlib names them, in an inspector (needs matplotlib)."""
 from __future__ import annotations
 
 import _start
@@ -10,11 +10,16 @@ class Window(QMainWindow):
         super().__init__()
         from libreui.widgets.color_combo import MatplotlibColorCombo
         from libreui.widgets.color_picker import ColorPickerButton
+        from libreui.widgets.colormap_combo import ColormapCombo
+        from libreui.widgets.edge_style_combo import CapStyleCombo, JoinStyleCombo
         from libreui.widgets.font_combo import MatplotlibFontCombo
+        from libreui.widgets.hatch_combo import HatchStyleCombo
         from libreui.widgets.inspector import InspectorCard, InspectorForm
+        from libreui.widgets.line_combo import LineStyleCombo
+        from libreui.widgets.marker_combo import MarkerStyleCombo
 
-        self.setWindowTitle("Colours and fonts")
-        self.resize(420, 320)
+        self.setWindowTitle("Colours, fonts and lines")
+        self.resize(420, 600)
         body = QWidget(self)
         body.setProperty("inspectorPage", True)
         column = QVBoxLayout(body)
@@ -31,6 +36,19 @@ class Window(QMainWindow):
         form.add_row("Font", self.font_family)
         card.card.layout().addWidget(form)
         column.addWidget(card)
+        lines = InspectorCard(body, "Line", "example.line")
+        form = InspectorForm(lines.card)
+        self.line, self.marker = LineStyleCombo(form), MarkerStyleCombo(form)
+        self.join, self.cap = JoinStyleCombo(form), CapStyleCombo(form)
+        self.hatch, self.colormap = HatchStyleCombo(form), ColormapCombo(form)
+        for label, combo in (("Line", self.line), ("Marker", self.marker), ("Join", self.join), ("Cap", self.cap),
+                             ("Hatch", self.hatch), ("Colormap", self.colormap)):
+            form.add_row(label, combo)
+        self.line.set_current_linestyle("--")
+        self.marker.set_current_marker("o")
+        self.colormap.set_current_colormap("viridis")
+        lines.card.layout().addWidget(form)
+        column.addWidget(lines)
         column.addStretch(1)
         self.setCentralWidget(body)
         self.text_color.set_current_hex("#1f77b4")

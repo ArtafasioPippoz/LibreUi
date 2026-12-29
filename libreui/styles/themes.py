@@ -462,7 +462,6 @@ def _wants_dark(app: QApplication, appearance: str) -> bool:
     return hints.colorScheme() == Qt.ColorScheme.Dark
 
 
-_POPUP_CONTAINER_SHEET = "background: palette(base); border: none;"
 _combo_init_patched = False
 
 
@@ -471,7 +470,9 @@ def _frameless_combo_popups() -> None:
 
     On macOS the container paints a grey menu panel inside the pop-up window,
     which the system already frames with its rounded edge and shadow: two
-    frames. The application's sheet does not reach that private widget, a
+    frames. In the Linux style the list lay inside the container's own frame:
+    two again. One card in every style, so a list made before a change of style
+    is right after it. The application's sheet does not reach that private widget, a
     sheet on the container itself does. Set once per combo, when it is built
     (every combo here is built from Python, subclasses included) - not from
     an application-wide event filter, which crashed PySide on objects being
@@ -487,12 +488,9 @@ def _frameless_combo_popups() -> None:
         container = self.view().parentWidget()
         if container is None or container.styleSheet():
             return
-        if _icons.mac_look():
-            from libreui.widgets.sf_widgets import style_combo_popup
+        from libreui.widgets.sf_widgets import style_combo_popup
 
-            style_combo_popup(self, container)
-        else:
-            container.setStyleSheet(_POPUP_CONTAINER_SHEET)
+        style_combo_popup(self, container)
 
     QtWidgets.QComboBox.__init__ = init  # type: ignore[method-assign]
     _combo_init_patched = True
@@ -823,12 +821,15 @@ def _solid_edges(qss: str, ground: QtGui.QColor) -> str:
 
 
 def apply_platform_style(
-    app: QApplication, preference: str | None = None, appearance: str | None = None
+    app: QApplication, preference: str | None = None, appearance: str | None = None, *, extra: str = "",
+    sheet: str | None = None,
 ) -> PlatformStyle:
     """Apply the configured theme or Qt style.
 
     ``preference`` overrides what the catalogue says, so the settings dialog can
-    show a choice before committing it; ``appearance`` does the same for light or dark.
+    show a choice before committing it; ``appearance`` does the same for light or dark. ``extra`` is a program's own
+    rules, with the sheets' tokens and ``url(@ICON:name@)``: they come last, so they win over a rule as specific.
+    ``sheet`` is used in place of the style's own file: the style editor's text.
 
     Every path here sets *both* the stylesheet and the palette, including to
     nothing.  A style change has to undo the previous one completely: leaving a
@@ -848,6 +849,8 @@ def apply_platform_style(
         palette_key = f"yaru_{palette_key}"
 
     qss, path = _load_qss(qss_name) if qss_name else ("", None)
+    if sheet is not None:
+        qss = sheet
     if yaru and qss:
         qss = _yaru_sheet(app, qss)
     mac_look = system == "darwin" and not yaru and str(qss_name).startswith("macos_native")
@@ -883,11 +886,13 @@ def apply_platform_style(
     _icons._MONOCHROME_ICONS = yaru  # the Linux style's sidebars: one ink, not coloured tiles
     _icons._MAC_LOOK = mac_look
     themed = _substitute_qss_symbols(themed)
+    own = _substitute_qss_symbols(themed_qss(extra, palette_key)[0]) if extra else ""
     if system == "darwin" and not yaru:
         themed = _native_mac_controls(app, themed, palette.dark)
     elif system == "darwin":  # the Linux style on a Mac: GNOME's controls, in the theme's light or dark
         app.styleHints().setColorScheme(Qt.ColorScheme.Dark if palette.dark else Qt.ColorScheme.Light)
     _icons._ACTIVE_THEME_IS_DARK = palette.dark
+    themed += own
     if _icons.mac_look():
         themed = _solid_edges(themed, palette.qpalette().color(QtGui.QPalette.ColorRole.Base))
     app.setPalette(palette.qpalette())
@@ -899,8 +904,7 @@ def apply_platform_style(
         return PlatformStyle(system, None)
 
     app.setStyleSheet(themed)
-    if str(qss_name).startswith("macos_native") and not yaru:
-        _frameless_combo_popups()
+    _frameless_combo_popups()
     return PlatformStyle(system, path)
 
 

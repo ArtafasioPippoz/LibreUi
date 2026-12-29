@@ -1,6 +1,6 @@
-"""Every control of libreui in one small program: a starting point for yours.
+"""LibreUi Gallery: every control of libreui in one program, its look edited while it runs.
 
-    python examples/gallery.py [--style fluent_win11] [--appearance dark] [--shot picture.png]
+    python examples/gallery.py [--style fluent_win11] [--appearance dark] [--page menus] [--shot picture.png]
 
 It keeps its settings and its log in a temporary folder, so trying it leaves nothing behind.
 """
@@ -18,10 +18,13 @@ from libreui.utils.qt_plugins import ensure_visible_plugins
 
 ensure_visible_plugins()  # macOS, an environment in a hidden folder: before any Qt widget module
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QProcess, Qt
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
+    QComboBox,
+    QDialog,
+    QFormLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -43,6 +46,16 @@ ACTIONS = {
               "ThemeIcon": "face-smile"},
     "home": {"text": "Home", "description": "The first page", "SFSymbol": "house", "SegoeFluent": "E80F",
              "ThemeIcon": "go-home"},
+    "menus": {"text": "Menus", "description": "Menus with pictures", "SFSymbol": "filemenu.and.selection",
+              "SegoeFluent": "E70D", "ThemeIcon": "view-list-details"},
+    "fields": {"text": "Fields", "description": "Numbers, notes and steps", "SFSymbol": "character.cursor.ibeam",
+               "SegoeFluent": "E8D2", "ThemeIcon": "edit-rename"},
+    "editors": {"text": "Editors", "description": "Markers, effects, cycles, properties",
+                "SFSymbol": "slider.horizontal.3", "SegoeFluent": "E70F", "ThemeIcon": "document-properties"},
+    "examples": {"text": "Examples", "description": "The other programs", "SFSymbol": "square.grid.2x2",
+                 "SegoeFluent": "E74C", "ThemeIcon": "applications-other"},
+    "style_editor": {"text": "Style editor", "description": "Edit the look and try it here",
+                     "SFSymbol": "paintbrush", "SegoeFluent": "E790", "ThemeIcon": "preferences-desktop-theme"},
     "table": {"text": "Table", "description": "A table", "SFSymbol": "tablecells", "SegoeFluent": "E80A",
               "ThemeIcon": "x-office-spreadsheet"},
 }
@@ -50,6 +63,16 @@ MESSAGES = {
     "gallery.hello": {"level": "info", "title": "Hello", "text": "Hello, {name}."},
     "gallery.confirm_delete": {"level": "question", "title": "Delete", "text": "Delete “{name}”?"},
 }
+
+
+#: The other examples: (file, name, what it shows).
+EXAMPLES = (
+    ("minimal", "Minimal", "The smallest program"),
+    ("settings_dialog", "Settings dialog", "A dialog that remembers what was typed, messages and questions"),
+    ("background_and_log", "Background and log", "Work on another thread, stopped or failed; the log viewer"),
+    ("translated", "Translated", "Actions of its own, in Italian"),
+    ("colors_and_fonts", "Colours, fonts and lines", "matplotlib's menus in an inspector"),
+)
 
 
 class Gallery(QMainWindow):
@@ -61,15 +84,23 @@ class Gallery(QMainWindow):
         from libreui.utils.screen_fit import fit_on_show
         from libreui.widgets.nav_bar import NavBarItem, NavigationBar
 
-        self.setWindowTitle("libreui")
+        self.setWindowTitle("LibreUi Gallery")
+        self._started: list[QProcess] = []
         self.resize(1120, 720)
         self.navigation = NavigationBar({
             "Controls": {
                 "cards": NavBarItem("Cards", load_icon("home"), self._cards(), "Cards, pills, rows"),
+                "menus": NavBarItem("Menus", load_icon("menus"), self._menus(), "Menus of lines, markers, colours, fonts"),
+                "fields": NavBarItem("Fields", load_icon("fields"), self._fields(), "Numbers, notes, steps, a strip"),
+                "editors": NavBarItem("Editors", load_icon("editors"), self._editors(),
+                                      "Markers, effects, cycles, a table of properties"),
                 "lists": NavBarItem("Lists and tables", load_icon("table"), self._lists(), "A list of objects, a table"),
                 "picture": NavBarItem("Pictures", load_icon("preview"), self._picture(), "A picture, a bar that wraps"),
             },
             "Program": {
+                "examples": NavBarItem("Examples", load_icon("examples"), self._examples(), "The other programs"),
+                "style_editor": NavBarItem("Style editor", load_icon("style_editor"), None,
+                                           "Edit the look of the controls and try it on this window"),
                 "log": NavBarItem("Log viewer", load_icon("log_viewer"), None, "What was written in the log"),
                 "dialog": NavBarItem("Dialog", load_icon("info"), None, "A dialog of titled frames"),
             },
@@ -127,6 +158,208 @@ class Gallery(QMainWindow):
         link.clicked.connect(lambda: self._on_action("log"))
         box.layout().addWidget(link)
         return page
+
+    def _menus(self) -> QWidget:
+        """Every kind of drop-down menu: plain, to type in, and matplotlib's with their pictures."""
+        from libreui.widgets.nav_bar import NavPanel
+
+        page = NavPanel(self)
+
+        def frame(title: str, rows: list[tuple[str, QWidget]]) -> None:
+            form = QFormLayout()
+            form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+            for words, menu in rows:
+                form.addRow(words, menu)
+            page.add_frame(title).layout().addLayout(form)
+
+        plain, typed, off = QComboBox(), QComboBox(), QComboBox()
+        typed.setEditable(True)
+        off.setEnabled(False)
+        for menu in (plain, typed, off):
+            menu.addItems(["One", "Two", "Three"])
+        plain.insertSeparator(2)
+        frame("Menus", [("To choose", plain), ("To type in", typed), ("Not available", off)])
+        try:
+            from libreui.widgets.color_combo import MatplotlibColorCombo
+            from libreui.widgets.color_picker import ColorPickerButton
+            from libreui.widgets.colormap_combo import ColormapCombo
+            from libreui.widgets.edge_style_combo import CapStyleCombo, JoinStyleCombo
+            from libreui.widgets.font_combo import MatplotlibFontCombo
+            from libreui.widgets.hatch_combo import HatchStyleCombo
+            from libreui.widgets.line_combo import LineStyleCombo
+            from libreui.widgets.marker_combo import MarkerStyleCombo
+        except ImportError:
+            page.add_widget(QLabel("The other menus need matplotlib: pip install matplotlib"))
+            return page
+        line, marker, colormap = LineStyleCombo(), MarkerStyleCombo(), ColormapCombo()
+        line.set_current_linestyle("--")
+        marker.set_current_marker("o")
+        colormap.set_current_colormap("viridis")
+        frame("Lines and markers", [("Line", line), ("Marker", marker), ("Join", JoinStyleCombo()),
+                                    ("Cap", CapStyleCombo()), ("Hatch", HatchStyleCombo())])
+        frame("Colours and fonts", [("Colour", MatplotlibColorCombo()), ("Any colour", ColorPickerButton()),
+                                    ("Colormap", colormap), ("Font", MatplotlibFontCombo(include_none=False))])
+        return page
+
+    def _fields(self) -> QWidget:
+        """The fields that fit what is written in them, and the ways of stepping through things."""
+        from libreui.styles.style import load_icon
+        from libreui.widgets.capsule import Capsule
+        from libreui.widgets.full_screen_lights import FullScreenLights
+        from libreui.widgets.growing_text import GrowingText
+        from libreui.widgets.nav_bar import NavPanel
+        from libreui.widgets.navigation_strip import NavigationStrip
+        from libreui.widgets.number_box import NumberBox
+        from libreui.widgets.pick_list import PickList
+        from libreui.widgets.stepper import Stepper
+
+        page = NavPanel(self)
+        box = page.add_frame("Numbers and notes")
+        form = QFormLayout()
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        form.addRow("Any number", NumberBox(box, 2.5e-6))
+        self.notes = GrowingText(box, least=2, most=8)
+        self.notes.setPlaceholderText("Taller as you write")
+        form.addRow("Notes", self.notes)
+
+        def fill(pick: PickList) -> None:
+            pick.add_header("Greetings")
+            pick.add("Hello", "Hello! ", "Written in the notes")
+            pick.add("Good evening", "Good evening! ")
+            pick.add_separator()
+            pick.add("Clear", self.notes.clear, "Runs something instead")
+
+        self.pick = PickList(box, "Insert", "What is chosen goes in the notes", fill)
+        self.pick.picked.connect(self.notes.insertPlainText)
+        form.addRow("A list that is a menu", self.pick)
+        box.layout().addLayout(form)
+
+        box = page.add_frame("One after the other")
+        row = QHBoxLayout()
+        self.stepper, place = Stepper(box, previous_tip="Previous page", next_tip="Next page"), QLabel(box)
+        self._place = 0
+
+        def step(by: int) -> None:
+            self._place += by
+            self.stepper.set_position(self._place, 5)
+            place.setText(f"{self._place + 1} / 5")
+
+        self.stepper.step.connect(step)
+        step(0)
+        row.addWidget(self.stepper)
+        row.addWidget(place)
+        row.addStretch(1)
+        box.layout().addLayout(row)
+
+        box = page.add_frame("A bar that scrolls")
+        pill = Capsule(box)
+        for action in ("new", "open", "save", "copy", "paste", "undo", "edit", "rename", "delete", "reload", "run",
+                       "info", "settings"):
+            pill.add_button(load_icon(action), action.title())
+        holder = QWidget(box)
+        holder.setMaximumWidth(280)
+        inside = QHBoxLayout(holder)
+        inside.setContentsMargins(0, 0, 0, 0)
+        inside.addWidget(NavigationStrip(pill, holder))
+        box.layout().addWidget(holder)
+
+        box = page.add_frame("The lights of a full screen")
+        lights = FullScreenLights(box, self.close, self.showNormal)
+        box.layout().addWidget(lights)
+        lights.show()
+        return page
+
+    def _editors(self) -> QWidget:
+        """What matplotlib draws, edited: a marker, an effect, the property cycle, a table of properties."""
+        from libreui.widgets.nav_bar import NavPanel
+
+        page = NavPanel(self)
+        try:
+            from libreui.utils import markers
+            from libreui.widgets.cycler_button import CyclerButton
+            from libreui.widgets.dictionary_editor import DictEditorPanel
+            from libreui.widgets.marker_combo import MarkerStyleCombo
+            from libreui.widgets.path_effect_combo import PathEffectCombo
+            from libreui.widgets.style_chooser import SYMBOLS, StyleChooser
+        except ImportError:
+            page.add_widget(QLabel("The editors need matplotlib: pip install matplotlib"))
+            return page
+        box = page.add_frame("A marker, chosen or drawn")
+        combo = MarkerStyleCombo()
+        self.chooser = StyleChooser(combo, is_custom=markers.is_custom, select=combo.set_current_marker,
+                                    hint="e.g. ★  or  (5, 1, 0)", symbols=SYMBOLS, shapes=True, paths=True, parent=box)
+        combo.set_current_marker("(5, 1, 0)")
+        self.chooser.sync()
+        box.layout().addWidget(self.chooser)
+
+        box = page.add_frame("An effect, a cycle")
+        form = QFormLayout()
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        self.effect, self.cycle = PathEffectCombo(box), CyclerButton(box)
+        self.effect.set_current_effect("shadow + glow(8, gold)")
+        self.cycle.set_cycle_text("cycler('color', ['0072B2', 'D55E00', '009E73', 'CC79A7'])")
+        form.addRow("Effect", self.effect)
+        form.addRow("Cycle", self.cycle)
+        box.layout().addLayout(form)
+
+        self.properties = DictEditorPanel({
+            "color": {"default": "#0072B2", "group": "Line"}, "linestyle": {"default": "--", "group": "Line"},
+            "linewidth": {"default": 1.5, "group": "Line"}, "marker": {"default": "o", "group": "Marker"},
+            "markersize": {"default": 6.0, "group": "Marker"}, "cmap": {"default": "viridis", "group": "Fill"},
+            "hatch": {"default": "//", "group": "Fill"}, "visible": {"default": True, "group": "Fill"},
+        }, page)
+        self.properties.tree.expandAll()
+        page.add_frame("A dictionary as a table", self.properties)
+        return page
+
+    def _examples(self) -> QWidget:
+        from libreui.styles.style import load_icon
+        from libreui.widgets.nav_bar import NavPanel
+        from libreui.widgets.tool_card import CARD_PICTURE, ToolCard
+
+        page = NavPanel(self)
+        for name, title, hint in EXAMPLES:
+            card = ToolCard(load_icon("run").pixmap(CARD_PICTURE, CARD_PICTURE), title, hint, page)
+            card.clicked.connect(lambda _checked=False, name=name: self.start_example(name))
+            page.add_widget(card)
+        return page
+
+    def start_example(self, name: str) -> QProcess:
+        """Start another example as the program it is; those still open end with this window."""
+        from libreui.logger import applogger
+
+        process = QProcess(self)
+        process.errorOccurred.connect(lambda _error: applogger.error("%s: %s", name, process.errorString()))
+        process.finished.connect(lambda code, _status: applogger.error("%s ended with an error", name) if code else None)
+        self._started.append(process)
+        process.start(sys.executable, [str(Path(__file__).resolve().parent / f"{name}.py")])
+        return process
+
+    def closeEvent(self, event) -> None:  # noqa: N802 - Qt override
+        editor = self.findChild(QDialog, "styleEditor")
+        if editor is not None and editor.isVisible() and not editor.close():
+            event.ignore()
+            return
+        for process in self._started:
+            process.blockSignals(True)
+            if process.state() != QProcess.ProcessState.NotRunning:
+                process.terminate()
+                if not process.waitForFinished(1000):
+                    process.kill()
+                    process.waitForFinished(1000)
+        super().closeEvent(event)
+
+    def open_style_editor(self) -> QDialog:
+        """The editor beside this window, which stays in use: what Apply changes is seen on every page."""
+        from libreui.dialogs.style_editor import StyleEditorDialog
+
+        editor = self.findChild(QDialog, "styleEditor")
+        if editor is None:
+            editor = StyleEditorDialog(self)
+            editor.setObjectName("styleEditor")
+        editor.show()
+        editor.raise_()
+        return editor
 
     def _lists(self) -> QWidget:
         from libreui.styles.style import load_icon
@@ -299,6 +532,8 @@ class Gallery(QMainWindow):
             from libreui.dialogs.log_viewer import LogViewerDialog
 
             LogViewerDialog(self).exec()
+        elif key == "style_editor":
+            self.open_style_editor()
         elif key == "dialog":
             self.settings_dialog().exec()
 

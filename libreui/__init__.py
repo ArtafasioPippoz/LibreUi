@@ -19,10 +19,11 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QApplication
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __all__ = ["connect", "set_appearance", "setup"]
 
-_default_appearance = "system"
+#: What holds until the user chooses; None in a program with its own settings (connect): what those say, else light.
+_default_appearance: str | None = "system"
 
 
 def setup(
@@ -78,9 +79,11 @@ def connect(
 ) -> None:
     """For a program that has settings of its own and applies the style itself (ChartLibre): the package reads and
     writes through them (``config.connect``), instead of :func:`setup`. Light enough to be called at import."""
+    global _default_appearance
     from libreui import config, i18n
     from libreui.logger import AppLogger
 
+    _default_appearance = None
     config.connect(name, settings)
     i18n.set_translator(translate)
     if log_dir is not None:

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import weakref
 
-from PySide6.QtCore import QEvent, QModelIndex, QPersistentModelIndex, QPoint, QPointF, QRect, QRectF, QSize, Qt
+from PySide6.QtCore import QEvent, QModelIndex, QObject, QPersistentModelIndex, QPoint, QPointF, QRect, QRectF, QSize, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QFontMetrics, QIcon, QPainter, QPainterPath, QPalette, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -267,7 +267,9 @@ def _paint_switch(box: QCheckBox, painter: QPainter, track: QRectF) -> None:
 
 
 class _PopupRow(QStyledItemDelegate):
-    """An entry of a combo box's list as a Mac menu's: a tick at the chosen one, a rounded blue ground when lit."""
+    """An entry of a combo box's list as a Mac menu's: a tick at the chosen one, a rounded blue ground when lit.
+
+    In the other styles as the sheet has it; asked each time, so a list follows a change of style."""
 
     def __init__(self, combo: QComboBox) -> None:
         super().__init__(combo)
@@ -281,6 +283,8 @@ class _PopupRow(QStyledItemDelegate):
                  index: QModelIndex | QPersistentModelIndex) -> QSize:
         if self._is_separator(index):
             return QSize(20, 11)
+        if not mac_look():
+            return super().sizeHint(option, index)
         self.initStyleOption(option, index)
         icon = 0 if option.icon.isNull() else option.decorationSize.width() + 8
         size = QSize(26 + icon + option.fontMetrics.horizontalAdvance(option.text) + 18,
@@ -292,6 +296,9 @@ class _PopupRow(QStyledItemDelegate):
               index: QModelIndex | QPersistentModelIndex) -> None:
         combo = self._combo()
         if combo is None:
+            return
+        if not mac_look() and not self._is_separator(index):
+            super().paint(painter, option, index)
             return
         painter.save()
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -330,16 +337,50 @@ class _PopupRow(QStyledItemDelegate):
         painter.restore()
 
 
-def style_combo_popup(combo: QComboBox, container: QWidget) -> None:
-    """The list a combo box opens as a Mac menu: a rounded card on a see-through window, its rows spaced."""
+class _PopupGround(QObject):
+    """The card under the list of an editable combo box: Qt paints its container's sheet only for the others.
+
+    And the rows of any list placed again as it opens: Qt placed them before the sheet gave them their height, and
+    in the Windows 11 style they lay over each other."""
+
+    def __init__(self, combo: QComboBox, container: QWidget) -> None:
+        super().__init__(container)
+        self._combo = weakref.ref(combo)
+        container.installEventFilter(self)
+
+    def eventFilter(self, container: QObject, event: QEvent) -> bool:  # noqa: N802 - Qt override
+        if event.type() not in (QEvent.Type.Show, QEvent.Type.Paint) or not isinstance(container, QWidget):
+            return False
+        combo = self._combo()
+        if combo is not None:
+            if event.type() == QEvent.Type.Show:
+                combo.view().scheduleDelayedItemsLayout()
+            elif combo.isEditable():
+                palette = QApplication.palette()
+                painter = QPainter(container)
+                painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+                painter.setPen(palette.color(QPalette.ColorRole.Mid))
+                painter.setBrush(palette.color(QPalette.ColorRole.Base))
+                painter.drawRoundedRect(QRectF(container.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 9.5, 9.5)
+                painter.end()
+        return False
+
+
+def frame_combo_popup(container: QWidget) -> None:
+    """The one frame of the list a combo box opens: a rounded card on a see-through window."""
     container.setWindowFlag(Qt.WindowType.FramelessWindowHint)
     container.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-    container.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)  # an editable one paints no ground by itself
     container.setStyleSheet(
         "QComboBoxPrivateContainer { background: palette(base); border: 1px solid palette(mid);"
         " border-radius: 10px; padding: 5px; }"
         "QAbstractItemView { background: transparent; border: none; padding: 0; outline: 0;"
         " selection-background-color: transparent; }")
+
+
+def style_combo_popup(combo: QComboBox, container: QWidget) -> None:
+    """The list a combo box opens: its card, and its rows as the style in use has them."""
+    frame_combo_popup(container)
+    _PopupGround(combo, container)
     combo.setItemDelegate(_PopupRow(combo))
 
 

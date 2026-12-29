@@ -321,7 +321,8 @@ class NavigationBar(QWidget):
         }
         self._bar_width = int(bar_width)
         self._compact_width = int(compact_width)
-        self._row_height = ROW_HEIGHT if self._mac_rows else int(row_height)
+        self._plain_row_height = int(row_height)
+        self._row_height = ROW_HEIGHT if self._mac_rows else self._plain_row_height
         self._compact = False
         #: The narrowest the panels may be, and how wide the whole widget was
         #: when they were last hidden - what showing them again restores.
@@ -465,6 +466,13 @@ class NavigationBar(QWidget):
         """Put *widget* at the top of the rail, above the first section (a search field); shown while the
         rail has its labels."""
         self.set_row_widget(self.TOP, widget)
+
+    def set_mac_rows(self, on: bool) -> None:
+        """Draw the rows as SF Symbols' sidebar or not, from the next :meth:`set_sections`: for a program that
+        changes style while it runs."""
+        self._mac_rows = bool(on)
+        self._row_height = ROW_HEIGHT if self._mac_rows else self._plain_row_height
+        self._section_layout.setSpacing(0 if self._mac_rows else 4)
 
     def set_badge(self, key: str, text: str = "", tone: str = "todo", tip: str = "") -> None:
         """A small sign at the right of *key*'s row: a tick (*tone* "done"), a number ("todo"); "" takes it away.

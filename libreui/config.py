@@ -146,3 +146,9 @@ def user_cache_dir() -> Path:
     if _host is not None:
         return _host().user_cache_dir()
     return _user_dir("Caches", "LOCALAPPDATA", "XDG_CACHE_HOME", ".cache") / _name
+
+
+def mplstyles_dir() -> Path | None:
+    """The folder of the program's matplotlib styles: its settings' ``MPLSTYLES_DIR`` (connect), if they have one."""
+    folder = getattr(_host(), "MPLSTYLES_DIR", None) if _host is not None else None
+    return Path(folder) if folder is not None else None

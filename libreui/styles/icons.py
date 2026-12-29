@@ -862,6 +862,9 @@ def _tinted_pixmap(
         )
     )
 
+    # Plain pixels from here on: a source with a density of its own was drawn smaller, in a corner, when centred.
+    scaled.setDevicePixelRatio(1.0)
+
     qcolor = QColor(color)
     if qcolor.isValid():
         painter = QPainter(scaled)
@@ -1262,7 +1265,7 @@ def _qss_symbol_file(name: str) -> str | None:
         pixmap = QPixmap(48, 48)
         pixmap.fill(Qt.GlobalColor.transparent)
         painter_for(pixmap)
-        target = _qss_symbol_folder() / f"{name}.png"
+        target = _qss_symbol_folder() / f"{name}-{_symbol_tint().lstrip('#')}.png"
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
             return target.as_posix() if pixmap.save(str(target), "PNG") else None
@@ -1285,7 +1288,7 @@ def _qss_symbol_file(name: str) -> str | None:
         pixmap.fill(Qt.GlobalColor.transparent)
         _paint_chevrons(pixmap, name)
         icon = QIcon(pixmap)
-    target = _qss_symbol_folder() / f"{name}.png"
+    target = _qss_symbol_folder() / f"{name}-{_symbol_tint().lstrip('#')}.png"
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
         if not icon.pixmap(QSize(48, 48)).save(str(target), "PNG"):

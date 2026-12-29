@@ -10,7 +10,8 @@ from PySide6.QtCore import Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QLineEdit, QWidget
 
-from libreui.styles.icons import load_icon
+from libreui.styles.icons import load_icon, mac_look
+from libreui.styles.widgets import repolish_widget
 
 
 class FilterSearchField(QLineEdit):
@@ -25,7 +26,7 @@ class FilterSearchField(QLineEdit):
     def __init__(self, placeholder: str = "", clear_tooltip: str = "", parent: QWidget | None = None, *,
                  icons: Callable[[str], QIcon] = load_icon) -> None:
         super().__init__(parent)
-        self.setObjectName("filterSearchField")
+        self.setObjectName("catalogSearchField")  # the look of every search field
         self.setPlaceholderText(placeholder)
         self._icon_for = icons
         self._lens = self.addAction(QIcon(), QLineEdit.ActionPosition.LeadingPosition)
@@ -38,7 +39,10 @@ class FilterSearchField(QLineEdit):
         self._show_clear()
 
     def refresh_icons(self) -> None:
-        """After a change of theme."""
+        """After a change of theme or style."""
+        if bool(self.property("capsule")) != mac_look():
+            self.setProperty("capsule", mac_look())
+            repolish_widget(self)
         self._lens.setIcon(self._icon_for("search_functions"))
         self._clear.setIcon(self._icon_for("clear"))
 

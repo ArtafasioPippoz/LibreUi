@@ -227,3 +227,20 @@ def test_every_token_of_the_new_rules_is_resolved(app, program) -> None:
             libreui.set_appearance(app, appearance, style)
             sheet = app.styleSheet()
             assert "#pillBar" in sheet and "@" not in sheet[sheet.index("#buttonTrack"):]
+
+
+def test_a_dense_off_centre_glyph_keeps_its_size_when_tinted(program):
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QColor, QPixmap, QPainter
+
+    from libreui.styles.icons import _opaque_bounding_rect, _tinted_pixmap
+
+    source = QPixmap(60, 60)
+    source.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(source)
+    painter.fillRect(4, 4, 40, 40, QColor("black"))
+    painter.end()
+    source.setDevicePixelRatio(3)
+    ink = _opaque_bounding_rect(_tinted_pixmap(source, 20, "#ff0000", ratio=3.0))
+    assert (ink.width(), ink.height()) == (40, 40)
+    assert (ink.x(), ink.y()) == (10, 10)
