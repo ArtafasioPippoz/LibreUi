@@ -126,7 +126,4 @@ QLabel#navBadge {
 }
 QLabel#navBadge[tone="done"] { color: @DONE@; background: transparent; }
 QLabel#navBadge[tone="todo"] { color: @TODO@; background: rgba(@TODO_RGB@, 0.16); }
-
-/* widgets.data_table.data_table */
-QTableView#dataTable { alternate-background-color: rgba(@SHADOW_RGB@, 0.035); }
 """

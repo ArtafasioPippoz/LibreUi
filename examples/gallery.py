@@ -67,6 +67,7 @@ class Gallery(QMainWindow):
             "Controls": {
                 "cards": NavBarItem("Cards", load_icon("home"), self._cards(), "Cards, pills, rows"),
                 "lists": NavBarItem("Lists and tables", load_icon("table"), self._lists(), "A list of objects, a table"),
+                "picture": NavBarItem("Pictures", load_icon("preview"), self._picture(), "A picture, a bar that wraps"),
             },
             "Program": {
                 "log": NavBarItem("Log viewer", load_icon("log_viewer"), None, "What was written in the log"),
@@ -151,6 +152,72 @@ class Gallery(QMainWindow):
         table.setMinimumHeight(230)
         mark_banded(table)
         page.add_frame("Table", table, margins=(0, 0, 0, 0))
+        return page
+
+    def _picture(self) -> QWidget:
+        from PySide6.QtGui import QColor, QImage, QLinearGradient, QPainter
+
+        from libreui.styles.style import load_icon
+        from libreui.widgets.button_track import ButtonTrack
+        from libreui.widgets.image_view import Histogram, ImageMark, ImageView
+        from libreui.widgets.nav_bar import NavPanel
+        from libreui.widgets.pill_bar import MoreMenu, PillBar, PillBarArea, SortButton
+        from libreui.widgets.search_field import FilterSearchField
+        from libreui.widgets.tool_card import CARD_PICTURE, StepBar, ToolCard
+
+        page = NavPanel(self)
+        bar = PillBar()
+        SortButton([(0, "Name"), (1, "Date")], bar)
+        bar.separator()
+        for action in ("open", "save", "copy"):
+            bar.button(action, action.title(), lambda: None)
+        bar.separator()
+        more = MoreMenu(bar, "More commands")
+        more.button("info", "Information", self._greet)
+        bar.add(more.button_widget)
+        box = page.add_frame("A bar that wraps, a search, a track")
+        box.layout().addWidget(PillBarArea(bar, box))
+        search = FilterSearchField("Search...", "Clear search and filters", box)
+        search.cleared.connect(search.clear)
+        box.layout().addWidget(search)
+        track = ButtonTrack(parent=box)
+        for words in ("Table", "Mosaic", "Single"):
+            track.add(QPushButton(words), 1)
+        track.group.buttons()[0].setChecked(True)
+        box.layout().addWidget(track)
+
+        image = QImage(640, 360, QImage.Format.Format_RGB32)
+        painter = QPainter(image)
+        sky = QLinearGradient(0, 0, 0, 360)
+        for place, colour in ((0, "#2f6fe4"), (0.6, "#ffd9a0"), (0.61, "#3c7f55"), (1, "#1f3f2b")):
+            sky.setColorAt(place, QColor(colour))
+        painter.fillRect(image.rect(), sky)
+        painter.end()
+        box = page.add_frame("Picture")
+        view = ImageView(box)
+        view.setMinimumHeight(190)
+        view.set_image(image)
+        view.set_marks([ImageMark("horizon", (0.35, 0.5, 0.3, 0.2), "Horizon", "Click")])
+        histogram = Histogram(box)
+        counts = [[0] * 256 for _channel in range(3)]
+        for y in range(image.height()):
+            colour = image.pixelColor(0, y)
+            for channel, level in zip(counts, (colour.red(), colour.green(), colour.blue())):
+                channel[level] += image.width()
+        histogram.set_counts(counts)
+        box.layout().addWidget(view)
+        box.layout().addWidget(histogram)
+
+        box = page.add_frame("Commands as cards")
+        steps = StepBar(4, box)
+        steps.set_current(1, "#B9822E")
+        box.layout().addWidget(steps)
+        side = CARD_PICTURE
+        for action, words, hint, look in (("run", "Enhance", "Light and colours, in one click", "lead"),
+                                          ("delete", "Clean up", "Takes the marked ones away", "danger")):
+            card = ToolCard(load_icon(action).pixmap(side, side), words, hint, box)
+            card.setProperty(look, True)
+            box.layout().addWidget(card)
         return page
 
     def _show_objects(self) -> None:

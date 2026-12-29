@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QApplication
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["connect", "set_appearance", "setup"]
 
 _default_appearance = "system"
