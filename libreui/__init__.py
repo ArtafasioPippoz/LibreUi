@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QApplication
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 __all__ = ["connect", "set_appearance", "setup"]
 
 #: What holds until the user chooses; None in a program with its own settings (connect): what those say, else light.

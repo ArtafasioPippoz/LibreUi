@@ -1,8 +1,11 @@
 """Application styles: the QSS themes, their palettes, and applying one."""
 from __future__ import annotations
 
+import contextlib
+import gc
 import platform
 import re
+from collections.abc import Iterator
 from pathlib import Path
 
 from PySide6 import QtGui, QtWidgets
@@ -820,6 +823,21 @@ def _solid_edges(qss: str, ground: QtGui.QColor) -> str:
     return _SEE_THROUGH_EDGE.sub(solid, qss)
 
 
+@contextlib.contextmanager
+def _without_collection() -> Iterator[None]:
+    """Python's garbage collector held back. Qt goes through every widget to dress it, and calls Python on the way
+    (changeEvent, event filters): a collection started there destroys abandoned widgets that Qt is still to reach,
+    and the program crashes."""
+    collecting = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if collecting:
+            gc.enable()
+
+
+@_without_collection()
 def apply_platform_style(
     app: QApplication, preference: str | None = None, appearance: str | None = None, *, extra: str = "",
     sheet: str | None = None,

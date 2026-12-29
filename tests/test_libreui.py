@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+import libreui
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -121,3 +123,24 @@ def test_a_program_may_keep_its_own_settings(program) -> None:
     finally:
         i18n.set_translator(None)
         config.configure("probe")
+
+
+def test_no_widget_is_collected_while_the_style_changes(app, program) -> None:
+    """Qt was still to dress them: the program crashed."""
+    import gc
+
+    from PySide6.QtWidgets import QWidget
+
+    seen = []
+
+    class Watch(QWidget):
+        def changeEvent(self, event) -> None:  # noqa: N802 - Qt override
+            seen.append(gc.isenabled())
+            super().changeEvent(event)
+
+    watch = Watch()
+    watch.show()
+    seen.clear()
+    libreui.set_appearance(app, "dark")
+    assert seen and not any(seen) and gc.isenabled()
+    watch.close()
