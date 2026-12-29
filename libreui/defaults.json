@@ -1,0 +1,223 @@
+{
+  "actions": {
+    "add": {
+      "text": "Add",
+      "description": "Add an item",
+      "SFSymbol": "plus",
+      "SegoeFluent": "E710",
+      "ThemeIcon": "list-add"
+    },
+    "apply": {
+      "text": "OK",
+      "description": "Apply the changes",
+      "SFSymbol": "checkmark.circle",
+      "SegoeFluent": "E73E",
+      "ThemeIcon": "object-select"
+    },
+    "back": {
+      "text": "Back",
+      "description": "The previous step",
+      "SFSymbol": "chevron.left",
+      "SegoeFluent": "E72B",
+      "ThemeIcon": "go-previous"
+    },
+    "next": {
+      "text": "Next",
+      "description": "The next step",
+      "SFSymbol": "chevron.right",
+      "SegoeFluent": "E72A",
+      "ThemeIcon": "go-next"
+    },
+    "clear": {
+      "text": "Clear",
+      "description": "Clear the content",
+      "SFSymbol": "xmark.circle",
+      "SegoeFluent": "E894",
+      "ThemeIcon": "edit-clear"
+    },
+    "close": {
+      "text": "Cancel",
+      "description": "Close the current window",
+      "shortcut": "Ctrl+W",
+      "SFSymbol": "xmark.circle",
+      "SegoeFluent": "E711",
+      "ThemeIcon": "window-close"
+    },
+    "copy": {
+      "text": "Copy",
+      "description": "Copy to the clipboard",
+      "shortcut": "Ctrl+C",
+      "SFSymbol": "doc.on.doc",
+      "SegoeFluent": "E8C8",
+      "ThemeIcon": "edit-copy"
+    },
+    "paste": {
+      "text": "Paste",
+      "description": "Paste from the clipboard",
+      "shortcut": "Ctrl+V",
+      "SFSymbol": "doc.on.clipboard",
+      "SegoeFluent": "E77F",
+      "ThemeIcon": "edit-paste"
+    },
+    "delete": {
+      "text": "Delete",
+      "description": "Delete the selection",
+      "SFSymbol": "trash",
+      "SegoeFluent": "E74D",
+      "ThemeIcon": "edit-delete"
+    },
+    "down": {
+      "text": "Down",
+      "description": "Down",
+      "SFSymbol": "chevron.down",
+      "SegoeFluent": "e70d",
+      "ThemeIcon": "go-down"
+    },
+    "up": {
+      "text": "Up",
+      "description": "Up",
+      "SFSymbol": "chevron.up",
+      "SegoeFluent": "e70e",
+      "ThemeIcon": "go-up"
+    },
+    "edit": {
+      "text": "Edit",
+      "description": "Edit",
+      "shortcut": "Ctrl+X",
+      "SFSymbol": "pencil",
+      "SegoeFluent": "E70F",
+      "ThemeIcon": "document-edit"
+    },
+    "import": {
+      "text": "Import...",
+      "description": "Import data from a file",
+      "SFSymbol": "square.and.arrow.down",
+      "SegoeFluent": "E8B5",
+      "ThemeIcon": "document-open"
+    },
+    "info": {
+      "text": "Info",
+      "description": "Show details",
+      "SFSymbol": "info.circle",
+      "SegoeFluent": "E946",
+      "ThemeIcon": "dialog-information"
+    },
+    "insert": {
+      "text": "Insert",
+      "description": "Insert at the cursor",
+      "SFSymbol": "plus",
+      "SegoeFluent": "e710",
+      "ThemeIcon": "list-add"
+    },
+    "log_viewer": {
+      "text": "Log viewer",
+      "description": "Open the application log viewer",
+      "SFSymbol": "doc.text.magnifyingglass",
+      "SegoeFluent": "F000",
+      "ThemeIcon": "document-properties"
+    },
+    "new": {
+      "text": "New",
+      "description": "Create a new document",
+      "shortcut": "Ctrl+N",
+      "SFSymbol": "doc.badge.plus",
+      "SegoeFluent": "e8a5",
+      "ThemeIcon": "document-new"
+    },
+    "open": {
+      "text": "Open",
+      "description": "Open a document",
+      "shortcut": "Ctrl+O",
+      "SFSymbol": "folder",
+      "SegoeFluent": "E8E5",
+      "ThemeIcon": "document-open"
+    },
+    "preview": {
+      "text": "Preview",
+      "description": "Preview the result",
+      "SFSymbol": "eye",
+      "SegoeFluent": "E890",
+      "ThemeIcon": "document-print-preview"
+    },
+    "reload": {
+      "text": "Reload",
+      "description": "Reload from the source",
+      "SFSymbol": "arrow.clockwise",
+      "SegoeFluent": "E72C",
+      "ThemeIcon": "view-refresh"
+    },
+    "rename": {
+      "text": "Rename",
+      "description": "Rename the selection",
+      "SFSymbol": "pencil",
+      "SegoeFluent": "E70F",
+      "ThemeIcon": "document-edit"
+    },
+    "run": {
+      "text": "Run",
+      "description": "Run",
+      "shortcut": "Ctrl+R",
+      "SFSymbol": "play.circle",
+      "SegoeFluent": "e768",
+      "ThemeIcon": "media-playback-start"
+    },
+    "save": {
+      "text": "Save",
+      "description": "Save to a file",
+      "SFSymbol": "square.and.arrow.up",
+      "SegoeFluent": "E703",
+      "ThemeIcon": "document-save"
+    },
+    "save_as": {
+      "text": "Save As...",
+      "description": "Save under a new name",
+      "shortcut": "Ctrl+Shift+S",
+      "SFSymbol": "square.and.arrow.up.on.square",
+      "SegoeFluent": "E703",
+      "ThemeIcon": "document-save-as"
+    },
+    "search_functions": {
+      "text": "Search...",
+      "description": "Search",
+      "SFSymbol": "magnifyingglass",
+      "SegoeFluent": "E721",
+      "ThemeIcon": "edit-find"
+    },
+    "select_all": {
+      "text": "Select all",
+      "description": "Select all items",
+      "shortcut": "Ctrl+A",
+      "SFSymbol": "checkmark",
+      "SegoeFluent": "e73e",
+      "ThemeIcon": "edit-select-all"
+    },
+    "settings": {
+      "text": "Settings",
+      "description": "Open the application settings",
+      "SFSymbol": "gearshape",
+      "SegoeFluent": "E713",
+      "ThemeIcon": "preferences-system"
+    },
+    "undo": {
+      "text": "Undo",
+      "description": "Take back the last change",
+      "SFSymbol": "arrow.uturn.backward",
+      "SegoeFluent": "E7A7",
+      "ThemeIcon": "edit-undo"
+    },
+    "sidebar_toggle": {
+      "text": "Sidebar",
+      "description": "Show or hide the sidebar",
+      "SFSymbol": "sidebar.left",
+      "SegoeFluent": "E8A0",
+      "ThemeIcon": "view-sidebar"
+    }
+  },
+  "messages": {
+    "log.confirm_clear": {
+      "level": "question",
+      "title": "Clear the log",
+      "text": "Empty the application log? What it holds now cannot be read again."
+    }
+  }
+}

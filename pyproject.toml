@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "libreui"
+version = "0.1.0"
+description = "ChartLibre's look, controls, dialogs and logger for any PySide6 program"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.9",
+    # SF Symbols, on macOS only; without it the icons are drawn.
+    "pyobjc-framework-Cocoa>=12.2; sys_platform == 'darwin'",
+]
+
+[project.urls]
+Homepage = "https://github.com/ArtafasioPippoz/LibreUi"
+
+[project.optional-dependencies]
+matplotlib = ["matplotlib"]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["libreui*"]
+
+[tool.setuptools.package-data]
+libreui = ["defaults.json"]
+"libreui.styles" = ["*.qss"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
