@@ -1048,8 +1048,12 @@ def page_symbol(kind: str, *, size: int = 24) -> QIcon:
     Four small axes; the chart, its axes blue and its points grey; a blue line through its points on grey axes;
     a blue Play triangle in a pale ring.
     """
+    from libreui.SVG import MAC_SYMBOLS
+
     if kind not in ("figure", "axis", "series", "animation"):
         return QIcon()
+    if kind in ("axis", "series") and not {"chart", "series"} <= MAC_SYMBOLS.keys():
+        return QIcon()  # a program that has not given its symbols
     key = (kind, _symbol_tint(), size)
     if key not in _PAGE_SYMBOLS:
         _PAGE_SYMBOLS[key] = _drawn_page(kind, size)

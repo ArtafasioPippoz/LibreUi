@@ -169,7 +169,7 @@ class _Segment(QToolButton):
             self.paint_icon(painter)
 
     def paint_icon(self, painter: QPainter) -> None:
-        own = page_symbol(self._icon_kind) if mac_look() else QIcon()
+        own = page_symbol(self._icon_kind)  # on every system: they are the author's drawings
         if not own.isNull():
             own.paint(painter, QRect((self.width() - 24) // 2, (self.height() - 24) // 2, 24, 24))
             return

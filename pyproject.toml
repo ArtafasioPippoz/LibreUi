@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "libreui"
-version = "0.3.1"
+version = "0.3.2"
 description = "ChartLibre's look, controls, dialogs and logger for any PySide6 program"
 readme = "README.md"
 license = "MIT"

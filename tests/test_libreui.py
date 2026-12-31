@@ -144,3 +144,34 @@ def test_no_widget_is_collected_while_the_style_changes(app, program) -> None:
     libreui.set_appearance(app, "dark")
     assert seen and not any(seen) and gc.isenabled()
     watch.close()
+
+
+def test_the_page_symbols_are_not_the_macs_alone(monkeypatch) -> None:
+    """Windows and Linux showed the older line drawings for Figure, Axis, Series and Animation."""
+    from PySide6.QtGui import QIcon
+    from PySide6.QtWidgets import QApplication
+
+    from libreui.styles import icons
+    from libreui.widgets import inspector
+
+    _app = QApplication.instance() or QApplication([])
+    asked: list[str] = []
+    monkeypatch.setattr(icons, "_MAC_LOOK", False)
+    monkeypatch.setattr(inspector, "page_symbol", lambda kind: asked.append(kind) or QIcon())
+    control = inspector.SegmentedControl()
+    control.add_segment("Figure", icon="figure")
+    control.resize(80, 36)
+    control.grab()
+    assert "figure" in asked
+
+
+def test_a_program_without_the_symbols_gets_the_line_drawings(monkeypatch) -> None:
+    from PySide6.QtWidgets import QApplication
+
+    from libreui import SVG
+    from libreui.styles.icons import page_symbol
+
+    _app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(SVG, "MAC_SYMBOLS", {})
+    assert page_symbol("axis").isNull() and page_symbol("series").isNull()
+    assert not page_symbol("figure").isNull()
