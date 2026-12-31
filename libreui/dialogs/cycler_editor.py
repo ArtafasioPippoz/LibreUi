@@ -47,7 +47,7 @@ _TITLES = {
 #: The numbers' ranges: low, high, step.
 _RANGES = {"linewidth": (0.0, 20.0, 0.25), "markersize": (0.0, 50.0, 0.5), "alpha": (0.0, 1.0, 0.05)}
 
-_PREVIEW_W, _PREVIEW_H = 420, 120
+_PREVIEW_W, _PREVIEW_H = 420, 96
 
 
 def _title(prop: str) -> str:
@@ -110,7 +110,7 @@ class CyclerEditorDialog(PanelDialog):
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
-        self.table.setMinimumHeight(180)
+        self.table.setMinimumHeight(100)  # it scrolls: the window fits a 1280 x 720 screen with Windows' taller controls
         steps.layout().addWidget(self.table)
 
         row_buttons = QHBoxLayout()
