@@ -907,7 +907,7 @@ _SYMBOL_BOX = (6.0, -86.0, 116.0)
 
 
 #: The badges' colours, the system's own: green adds, red deletes, blue points and sets. The others are in the ink.
-_BADGE_COLOURS = {"plus": "#34C759", "xmark": "#FF3B30", "location": "#0A7AFF", "gear": "#0A7AFF",
+_BADGE_COLOURS = {"sparkles": "#F5B301", "plus": "#34C759", "xmark": "#FF3B30", "location": "#0A7AFF", "gear": "#0A7AFF",
                   "column": "#0A7AFF", "pencil": "#0A7AFF"}
 #: Where each symbol's badge has its centre, and the badge's radius.
 _BADGE_CENTRES = {"chart": (92.0, -7.0), "table": (99.0, -7.0), "column": (92.0, -9.0)}
@@ -936,8 +936,8 @@ def badged_symbol(name: str, badge: str, *, size: int = 22) -> QIcon:
     """The symbol *name* of ``SVG.MAC_SYMBOLS``, or the drawing of ``MAC_DRAWINGS``, with *badge* at its corner.
 
     As SF Symbols shows them: a disc - green with a plus, red with a cross
-    ("xmark"), in the ink with three dots ("ellipsis") -, two "sparkles" in
-    the ink, a blue "gear", "column", "pencil" or "location" arrow, in a gap cut out of the drawing under them.
+    ("xmark"), in the ink with three dots ("ellipsis") -, two yellow
+    "sparkles", a blue "gear", "column", "pencil" or "location" arrow, in a gap cut out of the drawing under them.
     """
     from PySide6.QtGui import QPainterPath, QPolygonF
 
