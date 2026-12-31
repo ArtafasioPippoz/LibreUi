@@ -175,3 +175,33 @@ def test_a_program_without_the_symbols_gets_the_line_drawings(monkeypatch) -> No
     monkeypatch.setattr(SVG, "MAC_SYMBOLS", {})
     assert page_symbol("axis").isNull() and page_symbol("series").isNull()
     assert not page_symbol("figure").isNull()
+
+
+@pytest.mark.parametrize("editable", [False, True])
+def test_a_combo_box_list_is_never_see_through(program, app, editable) -> None:
+    """In a style that draws no menu panel for it (Windows' own) the window under it showed through the list."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QImage, QRegion
+    from PySide6.QtWidgets import QComboBox, QProxyStyle, QStyle, QStyleFactory, QWidget
+
+    class NoPanel(QProxyStyle):
+        def styleHint(self, hint, option=None, widget=None, data=None) -> int:
+            if hint == QStyle.StyleHint.SH_ComboBox_Popup:
+                return 0
+            return super().styleHint(hint, option, widget, data)
+
+    combo = QComboBox()
+    style = NoPanel(QStyleFactory.create("Fusion"))
+    style.setParent(combo)
+    combo.setStyle(style)
+    combo.setEditable(editable)
+    combo.addItems(["INTEGER", "REAL", "TEXT"])
+    combo.show()
+    combo.showPopup()
+    app.processEvents()
+    card = combo.view().parentWidget()
+    image = QImage(card.size(), QImage.Format.Format_ARGB32)
+    image.fill(0)
+    card.render(image, QPoint(), QRegion(), QWidget.RenderFlag.DrawChildren)
+    combo.hidePopup()
+    assert image.pixelColor(card.width() // 2, card.height() // 2).alpha() == 255

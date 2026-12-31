@@ -338,7 +338,8 @@ class _PopupRow(QStyledItemDelegate):
 
 
 class _PopupGround(QObject):
-    """The card under the list of an editable combo box: Qt paints its container's sheet only for the others.
+    """The card under the list a combo box opens. Qt paints its container's sheet only for a combo box that is not
+    editable, and only in some styles: not in Windows' own, where the list lay see-through on the window under it.
 
     And the rows of any list placed again as it opens: Qt placed them before the sheet gave them their height, and
     in the Windows 11 style they lay over each other."""
@@ -355,7 +356,7 @@ class _PopupGround(QObject):
         if combo is not None:
             if event.type() == QEvent.Type.Show:
                 combo.view().scheduleDelayedItemsLayout()
-            elif combo.isEditable():
+            else:  # before Qt's own painting, which where it comes draws the same card over this one
                 palette = QApplication.palette()
                 painter = QPainter(container)
                 painter.setRenderHint(QPainter.RenderHint.Antialiasing)
